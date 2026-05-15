@@ -1,0 +1,9 @@
+# Thêm URLs video Douyin vào đây (mỗi dòng 1 URL)
+# Ví dụ:
+
+https://v.douyin.com/iF8Y9988S/
+https://v.douyin.com/iF8Y9989T/
+https://www.douyin.com/video/1234567890123456789
+
+# Hoặc dùng script để tự động crawl:
+# python -c "from src.crawler.crawler import DouyinCrawler; c = DouyinCrawler(); urls = c.search_videos('affiliate', 10); open('urls.txt', 'w').write('\n'.join(urls))"

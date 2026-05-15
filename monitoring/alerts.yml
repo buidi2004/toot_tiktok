@@ -1,0 +1,85 @@
+# Prometheus alerting rules for TikTok Automation Bot
+
+groups:
+  - name: tiktokbot_alerts
+    interval: 30s
+    rules:
+      # High error rate
+      - alert: HighErrorRate
+        expr: rate(api_requests_total{status=~"5.."}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value | humanizePercentage }} for {{ $labels.endpoint }}"
+
+      # API response time
+      - alert: HighAPILatency
+        expr: histogram_quantile(0.95, rate(api_response_time_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High API latency detected"
+          description: "95th percentile latency is {{ $value }}s for {{ $labels.endpoint }}"
+
+      # Queue backlog
+      - alert: HighQueueBacklog
+        expr: queue_size > 1000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High queue backlog"
+          description: "Queue size is {{ $value }} for priority {{ $labels.priority }}"
+
+      # Database connections
+      - alert: HighDatabaseConnections
+        expr: database_connections{state="active"} > 16
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High database connection usage"
+          description: "Active connections: {{ $value }} (80% of pool)"
+
+      # Worker down
+      - alert: WorkerDown
+        expr: up{job="tiktokbot-workers"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Worker is down"
+          description: "Worker {{ $labels.instance }} is not responding"
+
+      # API down
+      - alert: APIDown
+        expr: up{job="tiktokbot-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API is down"
+          description: "API {{ $labels.instance }} is not responding"
+
+      # Low cache hit rate
+      - alert: LowCacheHitRate
+        expr: rate(cache_hits_total[5m]) / (rate(cache_hits_total[5m]) + rate(cache_misses_total[5m])) < 0.5
+        for: 10m
+        labels:
+          severity: info
+        annotations:
+          summary: "Low cache hit rate"
+          description: "Cache hit rate is {{ $value | humanizePercentage }}"
+
+      # Video processing failures
+      - alert: HighVideoProcessingFailures
+        expr: rate(videos_processed_total{status="failed"}[10m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High video processing failure rate"
+          description: "Failure rate is {{ $value | humanizePercentage }}"
